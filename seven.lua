@@ -1383,7 +1383,7 @@ local function showGuiNow()
 end
 
 local function setToggleVisual(cardObj, isEnabled)
-	if not cardObj then
+	if not cardObj or not cardObj.btn then
 		return
 	end
 	local targetColor = isEnabled and Color3.fromRGB(45, 152, 98) or Color3.fromRGB(52, 59, 75)
