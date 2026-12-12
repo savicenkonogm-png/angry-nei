@@ -2716,4 +2716,264 @@ function rebuildSaversList()
 		local row = Instance.new("Frame")
 		row.Name = "SaverRow_" .. tostring(saverId)
 		row.Size = UDim2.new(1, 0, 0, 46)
-		row.BackgroundColor3 = (saverId == 100) and Color3.fromRGB(48, 42, 68) or (isEmptyZone and Color3.fromRGB(32, 48, 44) or Color3.fromRGB(35,
+		row.BackgroundColor3 = (saverId == 100) and Color3.fromRGB(48, 42, 68) or (isEmptyZone and Color3.fromRGB(32, 48, 44) or Color3.fromRGB(35, 40, 52))
+		row.BorderSizePixel = 0
+		safeSetParent(row, saversScroll)
+
+		local rowCorner = Instance.new("UICorner")
+		rowCorner.CornerRadius = UDim.new(0, 8)
+		safeSetParent(rowCorner, row)
+
+		local infoLbl = Instance.new("TextLabel")
+		infoLbl.Name = "InfoLabel"
+		infoLbl.Size = UDim2.new(0.68, -6, 1, -4)
+		infoLbl.Position = UDim2.new(0, 8, 0, 2)
+		infoLbl.BackgroundTransparency = 1
+		infoLbl.TextColor3 = Color3.fromRGB(238, 243, 255)
+		infoLbl.TextSize = 10
+		infoLbl.Font = Enum.Font.GothamSemibold
+		infoLbl.TextXAlignment = Enum.TextXAlignment.Left
+		infoLbl.TextYAlignment = Enum.TextYAlignment.Center
+		infoLbl.TextTruncate = Enum.TextTruncate.AtEnd
+
+		local zoneStatus = isEmptyZone and tr("freeZone") or string.format(tr("nearOthers"), nearOthers)
+		local modeTag = isRealObject and tr("mapObj") or tr("autoCoord")
+		local line1 = string.format(tr("saverLine1"), tostring(saverId), modeTag, zoneStatus)
+		local line2 = string.format(tr("saverLine2"), pingMs, currentCount, maxPlr)
+		infoLbl.Text = line1 .. "\n" .. line2
+		safeSetParent(infoLbl, row)
+
+		local goBtn = Instance.new("TextButton")
+		goBtn.Name = "TeleportSaverBtn_" .. tostring(saverId)
+		goBtn.Size = UDim2.new(0.30, -4, 0, 32)
+		goBtn.Position = UDim2.new(0.69, 0, 0.5, -16)
+		goBtn.BackgroundColor3 = (saverId == 100) and Color3.fromRGB(165, 80, 215) or (isEmptyZone and Color3.fromRGB(45, 145, 95) or Color3.fromRGB(56, 108, 228))
+		goBtn.BorderSizePixel = 0
+		goBtn.Text = isEmptyZone and tr("tpFree") or tr("tpBtn")
+		goBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		goBtn.TextSize = 10
+		goBtn.Font = Enum.Font.GothamBold
+		safeSetParent(goBtn, row)
+
+		local goCorner = Instance.new("UICorner")
+		goCorner.CornerRadius = UDim.new(0, 7)
+		safeSetParent(goCorner, goBtn)
+
+		goBtn.MouseButton1Click:Connect(function()
+			animateButtonPress(goBtn)
+			local targetCf = findSaverObject(saverId)
+			if smoothMoveToCFrame(targetCf) then
+				statusLabel.Text = string.format(tr("tpSaverDone"), tostring(saverId))
+			else
+				statusLabel.Text = tr("charNotReady")
+			end
+		end)
+	end
+
+	local hopRow = Instance.new("Frame")
+	hopRow.Name = "ServerHopRow"
+	hopRow.Size = UDim2.new(1, 0, 0, 46)
+	hopRow.BackgroundColor3 = Color3.fromRGB(42, 35, 58)
+	hopRow.BorderSizePixel = 0
+	safeSetParent(hopRow, saversScroll)
+
+	local hopCorner = Instance.new("UICorner")
+	hopCorner.CornerRadius = UDim.new(0, 8)
+	safeSetParent(hopCorner, hopRow)
+
+	local hopLbl = Instance.new("TextLabel")
+	hopLbl.Size = UDim2.new(0.68, -6, 1, -4)
+	hopLbl.Position = UDim2.new(0, 8, 0, 2)
+	hopLbl.BackgroundTransparency = 1
+	hopLbl.TextColor3 = Color3.fromRGB(242, 232, 255)
+	hopLbl.TextSize = 10
+	hopLbl.Font = Enum.Font.GothamSemibold
+	hopLbl.TextXAlignment = Enum.TextXAlignment.Left
+	hopLbl.TextYAlignment = Enum.TextYAlignment.Center
+	hopLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	hopLbl.Text = tr("hopLine1") .. "\n" .. string.format(tr("hopLine2"), currentCount, maxPlr)
+	safeSetParent(hopLbl, hopRow)
+
+	local hopBtn = Instance.new("TextButton")
+	hopBtn.Name = "ServerHopBtn"
+	hopBtn.Size = UDim2.new(0.30, -4, 0, 32)
+	hopBtn.Position = UDim2.new(0.69, 0, 0.5, -16)
+	hopBtn.BackgroundColor3 = Color3.fromRGB(145, 65, 200)
+	hopBtn.BorderSizePixel = 0
+	hopBtn.Text = tr("hopBtn")
+	hopBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	hopBtn.TextSize = 10
+	hopBtn.Font = Enum.Font.GothamBold
+	safeSetParent(hopBtn, hopRow)
+
+	local hopCorner = Instance.new("UICorner")
+	hopCorner.CornerRadius = UDim.new(0, 7)
+	safeSetParent(hopCorner, hopBtn)
+
+	hopBtn.MouseButton1Click:Connect(function()
+		animateButtonPress(hopBtn)
+		hopToNewServer()
+	end)
+
+	task.wait()
+	saversScroll.CanvasSize = UDim2.new(0, 0, 0, scrollLayout.AbsoluteContentSize.Y + 14)
+	statusLabel.Text = string.format(tr("saversLoaded"), realFoundCount)
+end
+
+refreshBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(refreshBtn)
+	updateStats()
+	rebuildSaversList()
+end)
+
+zeroNineBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(zeroNineBtn)
+	moveToEmptySaverOrServer(tr("zeroNine"))
+end)
+
+tpPlayerBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(tpPlayerBtn)
+	local targetPlr = nil
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= player and plr.Character and getRootPart(plr.Character) then
+			targetPlr = plr
+			break
+		end
+	end
+	if not targetPlr then
+		statusLabel.Text = tr("noOtherPlayers")
+		return
+	end
+	local targetRoot = getRootPart(targetPlr.Character)
+	if smoothMoveToCFrame(targetRoot.CFrame) then
+		statusLabel.Text = string.format(tr("tpToPlayer"), targetPlr.DisplayName)
+	else
+		statusLabel.Text = tr("charNotReady")
+	end
+end)
+
+escapeBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(escapeBtn)
+	moveToEmptySaverOrServer(tr("escape"))
+end)
+
+local isMinimized = false
+local fullSize = mainFrame.Size
+local minSize = UDim2.new(0, 376, 0, 44)
+
+minBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(minBtn)
+	isMinimized = not isMinimized
+	if isMinimized then
+		TweenService:Create(mainFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = minSize }):Play()
+		tabsBar.Visible = false
+		saversPage.Visible = false
+		cheatsPage.Visible = false
+		movePage.Visible = false
+		aiPage.Visible = false
+		infoPage.Visible = false
+		settingsPage.Visible = false
+		footerBar.Visible = false
+		minBtn.Text = "+"
+	else
+		TweenService:Create(mainFrame, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = fullSize }):Play()
+		tabsBar.Visible = true
+		footerBar.Visible = true
+		minBtn.Text = "_"
+		refreshTabsVisual(true)
+	end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(closeBtn)
+	cancelSmoothMove()
+	mainFrame.Visible = false
+	reopenBtn.Visible = true
+end)
+
+reopenBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(reopenBtn)
+	isMinimized = false
+	mainFrame.Size = fullSize
+	tabsBar.Visible = true
+	footerBar.Visible = true
+	minBtn.Text = "_"
+	mainFrame.Visible = true
+	reopenBtn.Visible = false
+	refreshTabsVisual(true)
+end)
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.E then
+		if not mainFrame.Visible then
+			isMinimized = false
+			mainFrame.Size = fullSize
+			tabsBar.Visible = true
+			footerBar.Visible = true
+			minBtn.Text = "_"
+			mainFrame.Visible = true
+			reopenBtn.Visible = false
+			refreshTabsVisual(true)
+		else
+			mainFrame.Visible = false
+			reopenBtn.Visible = true
+		end
+	elseif input.KeyCode == Enum.KeyCode.T then
+		performDashForward()
+	end
+end)
+
+local function makeDraggable(frame, dragHandle)
+	local dragging = false
+	local dragInput = nil
+	local dragStart = nil
+	local startPos = nil
+
+	dragHandle.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = frame.Position
+			dragInput = input
+
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+
+	dragHandle.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and input == dragInput then
+			local delta = input.Position - dragStart
+			frame.Position = UDim2.new(
+				startPos.X.Scale,
+				startPos.X.Offset + delta.X,
+				startPos.Y.Scale,
+				startPos.Y.Offset + delta.Y
+			)
+		end
+	end)
+end
+
+makeDraggable(mainFrame, topBar)
+makeDraggable(reopenBtn, reopenBtn)
+
+refreshAllTextsAndTheme()
+clearAiChat()
+appendAiMessage("AI", tr("aiWelcome"), false)
+updateStats()
+rebuildSaversList()
+statusLabel.Text = tr("statusReady")
+cheatStatusLabel.Text = tr("cheatInfo")
+playLoadingAnimation()
