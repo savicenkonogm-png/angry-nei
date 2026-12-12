@@ -2699,7 +2699,14 @@ local function httpPostJson(urlStr, bodyTable)
 	return nil
 end
 
-local function findServerInstanceByUserId(targetUserId)
+local function locatePlayerServerInstance(targetUserId)
+	local okNative, _, _, placeId, jobId = pcall(function()
+		return TeleportService:GetPlayerPlaceInstanceAsync(targetUserId)
+	end)
+	if okNative and type(jobId) == "string" and jobId ~= "" then
+		return placeId or game.PlaceId, jobId
+	end
+
 	local thumbResp = httpGetJson("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=" .. tostring(targetUserId) .. "&size=150x150&format=Png&isCircular=false")
 	local targetImageUrl = nil
 	if thumbResp and type(thumbResp.data) == "table" and thumbResp.data[1] and type(thumbResp.data[1].imageUrl) == "string" then
@@ -2746,7 +2753,7 @@ local function findServerInstanceByUserId(targetUserId)
 					if type(item) == "table" and item.imageUrl == targetImageUrl and type(item.requestId) == "string" then
 						local matchedJobId = tokenToServerId[item.requestId]
 						if matchedJobId then
-							return matchedJobId
+							return game.PlaceId, matchedJobId
 						end
 					end
 				end
@@ -2759,7 +2766,7 @@ local function findServerInstanceByUserId(targetUserId)
 		end
 	end
 
-	return nil
+	return game.PlaceId, nil
 end
 
 local function resolveTargetPlayer(rawQuery)
@@ -2898,11 +2905,11 @@ local function joinFoundPlayerServer()
 	ui.statusLabel.Text = string.format(tr("playerScanningServers"), targetInfo.username)
 
 	task.spawn(function()
-		local foundJobId = findServerInstanceByUserId(targetInfo.userId)
+		local targetPlaceId, foundJobId = locatePlayerServerInstance(targetInfo.userId)
 		if foundJobId and foundJobId ~= "" then
 			ui.statusLabel.Text = tr("playerServerFound")
 			local okInst = pcall(function()
-				TeleportService:TeleportToPlaceInstance(game.PlaceId, foundJobId, player)
+				TeleportService:TeleportToPlaceInstance(targetPlaceId or game.PlaceId, foundJobId, player)
 			end)
 			if okInst then
 				return
@@ -2918,11 +2925,11 @@ local function joinFoundPlayerServer()
 		})
 
 		local ok = pcall(function()
-			TeleportService:TeleportAsync(game.PlaceId, { player }, options)
+			TeleportService:TeleportAsync(targetPlaceId or game.PlaceId, { player }, options)
 		end)
 		if not ok then
 			local okFallback, errFallback = pcall(function()
-				TeleportService:Teleport(game.PlaceId, player)
+				TeleportService:Teleport(targetPlaceId or game.PlaceId, player)
 			end)
 			if not okFallback then
 				ui.statusLabel.Text = tostring(errFallback)
