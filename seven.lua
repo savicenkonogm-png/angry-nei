@@ -122,14 +122,15 @@ local i18n = {
 		reopen = "ВІДКРИТИ МЕНЮ [E]",
 		loadingTitle = "ЗАВАНТАЖЕННЯ БЕЗПЕЧНОГО GUI...",
 		loadStep1 = "Перевірка анти-кік захисту та анімацій...",
-		loadStep2 = "Підготовка плавного руху, сейверів та ШІ...",
+		loadStep2 = "Підготовка сейверів, інструментів та ШІ...",
 		loadStep3 = "Готово! Усі модулі ВИМК",
-		tabSavers = "СЕЙВЕРИ",
+		tabSavers = "СЕЙВ",
 		tabCheats = "ЧИТИ",
-		tabMove = "РУХ/ТП",
+		tabMove = "РУХ",
 		tabAi = "ШІ",
+		tabTools = "ТУЛЗ",
 		tabInfo = "ІНФО",
-		tabSettings = "НАЛАШТ",
+		tabSettings = "НАЛ",
 		pingPlayers = "Пінг: %d ms | Гравців: %d/%d%s",
 		onePlayer = " [1 ГРАВЕЦЬ]",
 		zeroSlots = " [0/9]",
@@ -178,7 +179,7 @@ local i18n = {
 		aiSend = "ЗАПИТАТИ",
 		aiClear = "ОЧИСТИТИ",
 		aiThinking = "ШІ думає над відповіддю...",
-		aiWelcome = "Привіт! Увімкнено Safe Mode з анімаціями та розділом «ІНФО». Натисніть швидку кнопку або запитайте.",
+		aiWelcome = "Привіт! Увімкнено Safe Mode з анімаціями, розділом «ТУЛЗ» та «ІНФО». Натисніть швидку кнопку або запитайте.",
 		aiEmptyPrompt = "Спочатку введіть запитання у поле вище.",
 		aiLocalFallback = "Прямий HTTP-запит зараз недоступний:\n• У Safe Mode телепорти замінено на плавний рух, щоб уникнути кіку.\n• Тримайте швидкість у межах 22-40.\n• Натисніть «ДЕ 0/9» для переходу у вільну зону.",
 		q1Label = "ЧОМУ КІКАЛО?",
@@ -187,6 +188,17 @@ local i18n = {
 		q2Prompt = "Як безпечно дістатися до вільного сейвера 0/9 без кіку?",
 		q3Label = "МЕНШЕ ЛАГІВ",
 		q3Prompt = "Які модулі найкраще тримати увімкненими для стабільного FPS?",
+		toolsHeaderTitle = "ШВИДКІ ІНСТРУМЕНТИ ТА ДІАГНОСТИКА",
+		toolsHeaderDesc = "Корисні утиліти для камери, плавного ривка та перевірки стану.",
+		camFixTitle = "ВІДНОВИТИ КАМЕРУ (Camera Fix)",
+		camFixDesc = "Опис: повертає камеру до персонажа у режим Custom, якщо вона заблокувалась.",
+		camFixBtn = "ФІКС КАМЕРИ",
+		safeDashToolTitle = "БЕЗПЕЧНИЙ РИВОК-ТЕСТ",
+		safeDashToolDesc = "Опис: виконує короткий плавний ривок уперед і перевіряє готовність персонажа.",
+		safeDashToolBtn = "ТЕСТ РИВКА",
+		diagReportTitle = "ЗВІТ СТАНУ У ШІ-ЧАТ",
+		diagReportDesc = "Опис: виводить у вкладку «ШІ» короткий звіт про пінг, гравців та активні модулі.",
+		diagReportBtn = "ЗВІТ",
 		infoHeaderTitle = "ДОВІДНИК ТА КЕРУВАННЯ NEXUS SAFE GUI",
 		infoHeaderDesc = "Короткі правила безпечної гри, гарячі клавіші та огляд модулів.",
 		infoHotkeysTitle = "ГАРЯЧІ КЛАВІШІ ТА КЕРУВАННЯ",
@@ -194,8 +206,8 @@ local i18n = {
 		infoSafeModeTitle = "ЧОМУ УВІМКНЕНО SAFE MODE (ANTI-KICK)",
 		infoSafeModeBody = "• Замість миттєвого телепорту використовується плавний Tween-рух.\n• Швидкість руху та стрибка обмежено помірними значеннями.\n• Скрипт не змінює CanTouch на частинах мапи та не ламає стани персонажа.",
 		infoTipsTitle = "ПОРАДИ ДЛЯ EGG STEAL ТА ВИСОКОГО FPS",
-		infoTipsBody = "• Для пошуку вільної бази натисніть «ДЕ 0/9» або «ВТЕЧА!» на вкладці СЕЙВЕРИ.\n• Увімкніть «ЗАХИСТ ВІД ВТЕЧІ» та «УНИКНЕННЯ БОСІВ» перед виходом у небезпечну зону.\n• Вимикайте ESP, коли не шукаєте цілі, щоб зберегти плавний FPS.",
-		footer = "E — меню • T — ривок • Анімації та Safe Mode активні",
+		infoTipsBody = "• Для пошуку вільної бази натисніть «ДЕ 0/9» або «ВТЕЧА!» на вкладці СЕЙВ.\n• Увімкніть «ЗАХИСТ ВІД ВТЕЧІ» та «УНИКНЕННЯ БОСІВ» перед виходом у небезпечну зону.\n• Вимикайте ESP, коли не шукаєте цілі, щоб зберегти плавний FPS.",
+		footer = "E — меню • T — ривок • 7 розділів • Safe Mode активний",
 		on = "УВІМК",
 		off = "ВИМК",
 		langCardTitle = "МОВА ІНТЕРФЕЙСУ / LANGUAGE",
@@ -222,21 +234,24 @@ local i18n = {
 		noOtherPlayers = "Статус: інших гравців немає",
 		tpToPlayer = "Статус: плавний рух до %s",
 		hoppingServer = "Статус: перехід на інший сервер...",
-		allOffDone = "Статус: усі модулі вимкнено"
+		allOffDone = "Статус: усі модулі вимкнено",
+		camFixedStatus = "Статус: камеру відновлено (Custom)",
+		diagSentStatus = "Статус: звіт надіслано у вкладку ШІ"
 	},
 	en = {
 		title = "NEXUS SAFE GUI [E]",
 		reopen = "OPEN MENU [E]",
 		loadingTitle = "LOADING SAFE GUI...",
 		loadStep1 = "Checking anti-kick protection & animations...",
-		loadStep2 = "Preparing smooth movement, savers & AI...",
+		loadStep2 = "Preparing savers, tools & AI...",
 		loadStep3 = "Ready! All modules start OFF",
 		tabSavers = "SAVERS",
 		tabCheats = "CHEATS",
-		tabMove = "MOVE/TP",
+		tabMove = "MOVE",
 		tabAi = "AI",
+		tabTools = "TOOLS",
 		tabInfo = "INFO",
-		tabSettings = "SETTINGS",
+		tabSettings = "SET",
 		pingPlayers = "Ping: %d ms | Players: %d/%d%s",
 		onePlayer = " [1 PLAYER]",
 		zeroSlots = " [0/9]",
@@ -285,7 +300,7 @@ local i18n = {
 		aiSend = "ASK AI",
 		aiClear = "CLEAR",
 		aiThinking = "AI is generating an answer...",
-		aiWelcome = "Hi! Safe Mode with smooth animations and the new «INFO» tab is active. Tap a quick button or ask.",
+		aiWelcome = "Hi! Safe Mode with animations, «TOOLS» tab, and «INFO» tab is active. Tap a quick button or ask.",
 		aiEmptyPrompt = "Please enter a question in the box above first.",
 		aiLocalFallback = "Direct client HTTP is unavailable right now:\n• Teleports were replaced with smooth movement in Safe Mode.\n• Keep movement speed between 22 and 40.\n• Tap «FIND 0/9» to move to a free zone.",
 		q1Label = "WHY KICKED?",
@@ -294,6 +309,17 @@ local i18n = {
 		q2Prompt = "How do I safely reach a free 0/9 saver without getting kicked?",
 		q3Label = "LESS LAG",
 		q3Prompt = "Which modules are best to keep on for stable FPS?",
+		toolsHeaderTitle = "QUICK TOOLS & DIAGNOSTICS",
+		toolsHeaderDesc = "Helpful utilities for camera recovery, smooth dash test, and status report.",
+		camFixTitle = "RESTORE CAMERA (Camera Fix)",
+		camFixDesc = "Desc: resets camera subject and type back to Custom if it gets stuck.",
+		camFixBtn = "FIX CAMERA",
+		safeDashToolTitle = "SAFE DASH TEST",
+		safeDashToolDesc = "Desc: runs a short smooth forward dash and checks character readiness.",
+		safeDashToolBtn = "TEST DASH",
+		diagReportTitle = "SEND STATUS TO AI TAB",
+		diagReportDesc = "Desc: posts a quick snapshot of ping, players, and active toggles to AI chat.",
+		diagReportBtn = "REPORT",
 		infoHeaderTitle = "NEXUS SAFE GUI GUIDE & CONTROLS",
 		infoHeaderDesc = "Safe gameplay notes, hotkeys, and module overview.",
 		infoHotkeysTitle = "HOTKEYS & WINDOW CONTROLS",
@@ -302,7 +328,7 @@ local i18n = {
 		infoSafeModeBody = "• Uses smooth Tween movement instead of instant long-range teleports.\n• Keeps walk speed and jump power within moderate ranges.\n• Avoids mutating CanTouch on map parts or breaking humanoid states.",
 		infoTipsTitle = "TIPS FOR EGG STEAL & HIGH FPS",
 		infoTipsBody = "• Tap «FIND 0/9» or «ESCAPE!» in SAVERS to find an empty zone.\n• Enable «LOW-HP ESCAPE GUARD» and «BOSS AVOIDANCE» in risky areas.\n• Turn off ESP when not needed to keep frame rate smooth.",
-		footer = "E — menu • T — dash • Animations & Safe Mode active",
+		footer = "E — menu • T — dash • 7 tabs • Safe Mode active",
 		on = "ON",
 		off = "OFF",
 		langCardTitle = "GUI LANGUAGE / МОВА",
@@ -329,7 +355,9 @@ local i18n = {
 		noOtherPlayers = "Status: no other players found",
 		tpToPlayer = "Status: moving smoothly to %s",
 		hoppingServer = "Status: hopping to another server...",
-		allOffDone = "Status: all modules turned OFF"
+		allOffDone = "Status: all modules turned OFF",
+		camFixedStatus = "Status: camera reset to Custom",
+		diagSentStatus = "Status: status report sent to AI tab"
 	}
 }
 
@@ -392,8 +420,8 @@ safeSetParent(reopenStroke, reopenBtn)
 
 local mainFrame = Instance.new("Frame")
 mainFrame.Name = "MainFrame"
-mainFrame.Size = UDim2.new(0, 376, 0, 575)
-mainFrame.Position = UDim2.new(0.5, -188, 0.5, -287)
+mainFrame.Size = UDim2.new(0, 382, 0, 580)
+mainFrame.Position = UDim2.new(0.5, -191, 0.5, -290)
 mainFrame.BackgroundColor3 = Color3.fromRGB(16, 19, 26)
 mainFrame.BackgroundTransparency = 0.04
 mainFrame.BorderSizePixel = 0
@@ -481,8 +509,8 @@ closeCorner.CornerRadius = UDim.new(0, 8)
 safeSetParent(closeCorner, closeBtn)
 
 local tabsBar = Instance.new("Frame")
-tabsBar.Size = UDim2.new(1, -20, 0, 34)
-tabsBar.Position = UDim2.new(0, 10, 0, 50)
+tabsBar.Size = UDim2.new(1, -16, 0, 34)
+tabsBar.Position = UDim2.new(0, 8, 0, 50)
 tabsBar.BackgroundColor3 = Color3.fromRGB(22, 26, 35)
 tabsBar.BorderSizePixel = 0
 safeSetParent(tabsBar, mainFrame)
@@ -509,12 +537,13 @@ local function makeTabBtn(xScale, xOffset, wScale, wOffset)
 	return b
 end
 
-local saversTabBtn = makeTabBtn(0, 2, 0.19, -2)
-local cheatsTabBtn = makeTabBtn(0.19, 1, 0.16, -2)
-local moveTabBtn = makeTabBtn(0.35, 1, 0.18, -2)
-local aiTabBtn = makeTabBtn(0.53, 1, 0.12, -2)
-local infoTabBtn = makeTabBtn(0.65, 1, 0.14, -2)
-local settingsTabBtn = makeTabBtn(0.79, 1, 0.21, -3)
+local saversTabBtn = makeTabBtn(0, 2, 0.16, -2)
+local cheatsTabBtn = makeTabBtn(0.16, 1, 0.15, -2)
+local moveTabBtn = makeTabBtn(0.31, 1, 0.13, -2)
+local aiTabBtn = makeTabBtn(0.44, 1, 0.11, -2)
+local toolsTabBtn = makeTabBtn(0.55, 1, 0.15, -2)
+local infoTabBtn = makeTabBtn(0.70, 1, 0.14, -2)
+local settingsTabBtn = makeTabBtn(0.84, 1, 0.16, -3)
 
 local saversPage = Instance.new("Frame")
 saversPage.Name = "SaversPage"
@@ -550,6 +579,15 @@ aiPage.BackgroundTransparency = 1
 aiPage.ClipsDescendants = true
 aiPage.Visible = false
 safeSetParent(aiPage, mainFrame)
+
+local toolsPage = Instance.new("Frame")
+toolsPage.Name = "ToolsPage"
+toolsPage.Size = UDim2.new(1, -20, 1, -118)
+toolsPage.Position = UDim2.new(0, 10, 0, 90)
+toolsPage.BackgroundTransparency = 1
+toolsPage.ClipsDescendants = true
+toolsPage.Visible = false
+safeSetParent(toolsPage, mainFrame)
 
 local infoPage = Instance.new("Frame")
 infoPage.Name = "InfoPage"
@@ -677,6 +715,7 @@ local function refreshTabsVisual(animateSelected)
 	cheatsPage.Visible = (activeTabName == "cheats")
 	movePage.Visible = (activeTabName == "move")
 	aiPage.Visible = (activeTabName == "ai")
+	toolsPage.Visible = (activeTabName == "tools")
 	infoPage.Visible = (activeTabName == "info")
 	settingsPage.Visible = (activeTabName == "settings")
 
@@ -685,6 +724,7 @@ local function refreshTabsVisual(animateSelected)
 		{ btn = cheatsTabBtn, key = "cheats", page = cheatsPage },
 		{ btn = moveTabBtn, key = "move", page = movePage },
 		{ btn = aiTabBtn, key = "ai", page = aiPage },
+		{ btn = toolsTabBtn, key = "tools", page = toolsPage },
 		{ btn = infoTabBtn, key = "info", page = infoPage },
 		{ btn = settingsTabBtn, key = "settings", page = settingsPage }
 	}
@@ -713,6 +753,7 @@ saversTabBtn.MouseButton1Click:Connect(function() animateButtonPress(saversTabBt
 cheatsTabBtn.MouseButton1Click:Connect(function() animateButtonPress(cheatsTabBtn); selectTab("cheats") end)
 moveTabBtn.MouseButton1Click:Connect(function() animateButtonPress(moveTabBtn); selectTab("move") end)
 aiTabBtn.MouseButton1Click:Connect(function() animateButtonPress(aiTabBtn); selectTab("ai") end)
+toolsTabBtn.MouseButton1Click:Connect(function() animateButtonPress(toolsTabBtn); selectTab("tools") end)
 infoTabBtn.MouseButton1Click:Connect(function() animateButtonPress(infoTabBtn); selectTab("info") end)
 settingsTabBtn.MouseButton1Click:Connect(function() animateButtonPress(settingsTabBtn); selectTab("settings") end)
 
@@ -991,6 +1032,89 @@ local aiSendCorner = Instance.new("UICorner")
 aiSendCorner.CornerRadius = UDim.new(0, 7)
 safeSetParent(aiSendCorner, aiSendBtn)
 
+local toolsScroll = Instance.new("ScrollingFrame")
+toolsScroll.Size = UDim2.new(1, 0, 1, 0)
+toolsScroll.Position = UDim2.new(0, 0, 0, 0)
+toolsScroll.BackgroundTransparency = 1
+toolsScroll.BorderSizePixel = 0
+toolsScroll.ScrollBarThickness = 4
+toolsScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+safeSetParent(toolsScroll, toolsPage)
+
+local toolsLayout = Instance.new("UIListLayout")
+toolsLayout.Padding = UDim.new(0, 8)
+safeSetParent(toolsLayout, toolsScroll)
+
+local function createToolActionCard(heightPx)
+	local card = Instance.new("Frame")
+	card.Size = UDim2.new(1, -6, 0, heightPx)
+	card.BackgroundColor3 = Color3.fromRGB(24, 28, 38)
+	card.BorderSizePixel = 0
+	safeSetParent(card, toolsScroll)
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	safeSetParent(corner, card)
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(48, 57, 78)
+	stroke.Thickness = 1
+	safeSetParent(stroke, card)
+
+	local tLbl = Instance.new("TextLabel")
+	tLbl.Size = UDim2.new(0.67, -8, 0, 20)
+	tLbl.Position = UDim2.new(0, 10, 0, 6)
+	tLbl.BackgroundTransparency = 1
+	tLbl.Text = ""
+	tLbl.TextColor3 = Color3.fromRGB(242, 246, 255)
+	tLbl.TextSize = 11
+	tLbl.Font = Enum.Font.GothamBold
+	tLbl.TextXAlignment = Enum.TextXAlignment.Left
+	safeSetParent(tLbl, card)
+
+	local dLbl = Instance.new("TextLabel")
+	dLbl.Size = UDim2.new(0.67, -8, 0, 40)
+	dLbl.Position = UDim2.new(0, 10, 0, 27)
+	dLbl.BackgroundTransparency = 1
+	dLbl.Text = ""
+	dLbl.TextColor3 = Color3.fromRGB(168, 182, 210)
+	dLbl.TextSize = 10
+	dLbl.Font = Enum.Font.Gotham
+	dLbl.TextXAlignment = Enum.TextXAlignment.Left
+	dLbl.TextYAlignment = Enum.TextYAlignment.Top
+	dLbl.TextWrapped = true
+	safeSetParent(dLbl, card)
+
+	local actBtn = Instance.new("TextButton")
+	actBtn.Size = UDim2.new(0.29, -4, 0, 34)
+	actBtn.Position = UDim2.new(0.70, 0, 0.5, -17)
+	actBtn.BackgroundColor3 = Color3.fromRGB(56, 108, 228)
+	actBtn.BorderSizePixel = 0
+	actBtn.Text = ""
+	actBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	actBtn.TextSize = 9
+	actBtn.Font = Enum.Font.GothamBold
+	safeSetParent(actBtn, card)
+
+	local btnCorner = Instance.new("UICorner")
+	btnCorner.CornerRadius = UDim.new(0, 8)
+	safeSetParent(btnCorner, actBtn)
+
+	return tLbl, dLbl, actBtn
+end
+
+local toolsHeadTitle, toolsHeadDesc, toolsHeadDummyBtn = createToolActionCard(56)
+toolsHeadTitle.Parent.Size = UDim2.new(1, -6, 0, 56)
+if toolsHeadDummyBtn then
+	toolsHeadDummyBtn:Destroy()
+end
+toolsHeadTitle.Size = UDim2.new(1, -18, 0, 20)
+toolsHeadDesc.Size = UDim2.new(1, -18, 0, 20)
+
+local camFixTitle, camFixDesc, camFixBtn = createToolActionCard(74)
+local safeDashToolTitle, safeDashToolDesc, safeDashToolBtn = createToolActionCard(74)
+local diagReportTitle, diagReportDesc, diagReportBtn = createToolActionCard(74)
+
 local infoScroll = Instance.new("ScrollingFrame")
 infoScroll.Size = UDim2.new(1, 0, 1, 0)
 infoScroll.Position = UDim2.new(0, 0, 0, 0)
@@ -1120,23 +1244,23 @@ local function createToggleCard(parentFrame)
 	btnCorner.CornerRadius = UDim.new(0, 8)
 	safeSetParent(btnCorner, btn)
 
-	return btn, title, desc
+	return btn, title, desc, card, stroke
 end
 
-local autoGuiBtn, autoGuiTitle, autoGuiDesc = createToggleCard(cheatsScroll)
-local autoPickupBtn, autoPickupTitle, autoPickupDesc = createToggleCard(cheatsScroll)
-local autoStealBtn, autoStealTitle, autoStealDesc = createToggleCard(cheatsScroll)
-local eggEspBtn, eggEspTitle, eggEspDesc = createToggleCard(cheatsScroll)
-local antiAfkBtn, antiAfkTitle, antiAfkDesc = createToggleCard(cheatsScroll)
-local aimbotBtn, aimbotTitle, aimbotDesc = createToggleCard(cheatsScroll)
-local espBtn, espTitle, espDesc = createToggleCard(cheatsScroll)
-local antiKbBtn, antiKbTitle, antiKbDesc = createToggleCard(cheatsScroll)
-local antiKillBtn, antiKillTitle, antiKillDesc = createToggleCard(cheatsScroll)
-local antiBossBtn, antiBossTitle, antiBossDesc = createToggleCard(cheatsScroll)
+local autoGuiBtn, autoGuiTitle, autoGuiDesc, autoGuiCard, autoGuiStroke = createToggleCard(cheatsScroll)
+local autoPickupBtn, autoPickupTitle, autoPickupDesc, autoPickupCard, autoPickupStroke = createToggleCard(cheatsScroll)
+local autoStealBtn, autoStealTitle, autoStealDesc, autoStealCard, autoStealStroke = createToggleCard(cheatsScroll)
+local eggEspBtn, eggEspTitle, eggEspDesc, eggEspCard, eggEspStroke = createToggleCard(cheatsScroll)
+local antiAfkBtn, antiAfkTitle, antiAfkDesc, antiAfkCard, antiAfkStroke = createToggleCard(cheatsScroll)
+local aimbotBtn, aimbotTitle, aimbotDesc, aimbotCard, aimbotStroke = createToggleCard(cheatsScroll)
+local espBtn, espTitle, espDesc, espCard, espStroke = createToggleCard(cheatsScroll)
+local antiKbBtn, antiKbTitle, antiKbDesc, antiKbCard, antiKbStroke = createToggleCard(cheatsScroll)
+local antiKillBtn, antiKillTitle, antiKillDesc, antiKillCard, antiKillStroke = createToggleCard(cheatsScroll)
+local antiBossBtn, antiBossTitle, antiBossDesc, antiBossCard, antiBossStroke = createToggleCard(cheatsScroll)
 
-local flyBtn, flyTitle, flyDesc = createToggleCard(moveScroll)
-local noclipBtn, noclipTitle, noclipDesc = createToggleCard(moveScroll)
-local speedJumpBtn, speedJumpTitle, speedJumpDesc = createToggleCard(moveScroll)
+local flyBtn, flyTitle, flyDesc, flyCard, flyStroke = createToggleCard(moveScroll)
+local noclipBtn, noclipTitle, noclipDesc, noclipCard, noclipStroke = createToggleCard(moveScroll)
+local speedJumpBtn, speedJumpTitle, speedJumpDesc, speedJumpCard, speedJumpStroke = createToggleCard(moveScroll)
 local dashBtn, dashTitle, dashDesc = createToggleCard(moveScroll)
 local baseTpBtn, baseTpTitle, baseTpDesc = createToggleCard(moveScroll)
 
@@ -1332,6 +1456,7 @@ safeSetParent(footerLabel, footerBar)
 task.wait()
 cheatsScroll.CanvasSize = UDim2.new(0, 0, 0, cheatsLayout.AbsoluteContentSize.Y + 10)
 moveScroll.CanvasSize = UDim2.new(0, 0, 0, moveLayout.AbsoluteContentSize.Y + 10)
+toolsScroll.CanvasSize = UDim2.new(0, 0, 0, toolsLayout.AbsoluteContentSize.Y + 10)
 infoScroll.CanvasSize = UDim2.new(0, 0, 0, infoLayout.AbsoluteContentSize.Y + 10)
 settingsScroll.CanvasSize = UDim2.new(0, 0, 0, settingsLayout.AbsoluteContentSize.Y + 10)
 
@@ -1400,7 +1525,7 @@ local function showGuiNow()
 	end
 end
 
-local function setToggleVisual(btn, state)
+local function setToggleVisual(btn, state, cardFrame, cardStroke)
 	local targetColor = state and Color3.fromRGB(45, 152, 98) or Color3.fromRGB(52, 59, 75)
 	TweenService:Create(
 		btn,
@@ -1408,6 +1533,21 @@ local function setToggleVisual(btn, state)
 		{ BackgroundColor3 = targetColor }
 	):Play()
 	btn.Text = state and tr("on") or tr("off")
+
+	if cardFrame then
+		TweenService:Create(
+			cardFrame,
+			TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ BackgroundColor3 = state and Color3.fromRGB(27, 36, 44) or Color3.fromRGB(24, 28, 38) }
+		):Play()
+	end
+	if cardStroke then
+		TweenService:Create(
+			cardStroke,
+			TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ Color = state and Color3.fromRGB(52, 186, 128) or Color3.fromRGB(48, 57, 78) }
+		):Play()
+	end
 end
 
 local function refreshAllTextsAndTheme()
@@ -1426,6 +1566,7 @@ local function refreshAllTextsAndTheme()
 	cheatsTabBtn.Text = tr("tabCheats")
 	moveTabBtn.Text = tr("tabMove")
 	aiTabBtn.Text = tr("tabAi")
+	toolsTabBtn.Text = tr("tabTools")
 	infoTabBtn.Text = tr("tabInfo")
 	settingsTabBtn.Text = tr("tabSettings")
 
@@ -1444,6 +1585,21 @@ local function refreshAllTextsAndTheme()
 	qBtn2.Text = tr("q2Label")
 	qBtn3.Text = tr("q3Label")
 	qClearBtn.Text = tr("aiClear")
+
+	toolsHeadTitle.Text = tr("toolsHeaderTitle")
+	toolsHeadDesc.Text = tr("toolsHeaderDesc")
+	camFixTitle.Text = tr("camFixTitle")
+	camFixDesc.Text = tr("camFixDesc")
+	camFixBtn.Text = tr("camFixBtn")
+	camFixBtn.BackgroundColor3 = th.activeTab
+	safeDashToolTitle.Text = tr("safeDashToolTitle")
+	safeDashToolDesc.Text = tr("safeDashToolDesc")
+	safeDashToolBtn.Text = tr("safeDashToolBtn")
+	safeDashToolBtn.BackgroundColor3 = Color3.fromRGB(45, 145, 95)
+	diagReportTitle.Text = tr("diagReportTitle")
+	diagReportDesc.Text = tr("diagReportDesc")
+	diagReportBtn.Text = tr("diagReportBtn")
+	diagReportBtn.BackgroundColor3 = Color3.fromRGB(132, 76, 208)
 
 	infoTopTitle.Text = tr("infoHeaderTitle")
 	infoTopDesc.Text = tr("infoHeaderDesc")
@@ -1510,19 +1666,19 @@ local function refreshAllTextsAndTheme()
 	ukLangBtn.BackgroundColor3 = (currentLang == "uk") and th.activeTab or Color3.fromRGB(48, 54, 70)
 	enLangBtn.BackgroundColor3 = (currentLang == "en") and th.activeTab or Color3.fromRGB(48, 54, 70)
 
-	setToggleVisual(autoGuiBtn, autoShowGuiEnabled)
-	setToggleVisual(autoPickupBtn, autoPickupEnabled)
-	setToggleVisual(autoStealBtn, autoStealEnabled)
-	setToggleVisual(eggEspBtn, eggEspEnabled)
-	setToggleVisual(antiAfkBtn, antiAfkEnabled)
-	setToggleVisual(aimbotBtn, aimbotEnabled)
-	setToggleVisual(espBtn, espEnabled)
-	setToggleVisual(antiKbBtn, antiKbEnabled)
-	setToggleVisual(antiKillBtn, antiKillEnabled)
-	setToggleVisual(antiBossBtn, antiBossEnabled)
-	setToggleVisual(flyBtn, flyEnabled)
-	setToggleVisual(noclipBtn, noclipEnabled)
-	setToggleVisual(speedJumpBtn, speedJumpEnabled)
+	setToggleVisual(autoGuiBtn, autoShowGuiEnabled, autoGuiCard, autoGuiStroke)
+	setToggleVisual(autoPickupBtn, autoPickupEnabled, autoPickupCard, autoPickupStroke)
+	setToggleVisual(autoStealBtn, autoStealEnabled, autoStealCard, autoStealStroke)
+	setToggleVisual(eggEspBtn, eggEspEnabled, eggEspCard, eggEspStroke)
+	setToggleVisual(antiAfkBtn, antiAfkEnabled, antiAfkCard, antiAfkStroke)
+	setToggleVisual(aimbotBtn, aimbotEnabled, aimbotCard, aimbotStroke)
+	setToggleVisual(espBtn, espEnabled, espCard, espStroke)
+	setToggleVisual(antiKbBtn, antiKbEnabled, antiKbCard, antiKbStroke)
+	setToggleVisual(antiKillBtn, antiKillEnabled, antiKillCard, antiKillStroke)
+	setToggleVisual(antiBossBtn, antiBossEnabled, antiBossCard, antiBossStroke)
+	setToggleVisual(flyBtn, flyEnabled, flyCard, flyStroke)
+	setToggleVisual(noclipBtn, noclipEnabled, noclipCard, noclipStroke)
+	setToggleVisual(speedJumpBtn, speedJumpEnabled, speedJumpCard, speedJumpStroke)
 
 	refreshTabsVisual(false)
 end
@@ -2108,7 +2264,7 @@ end
 autoGuiBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(autoGuiBtn)
 	autoShowGuiEnabled = not autoShowGuiEnabled
-	setToggleVisual(autoGuiBtn, autoShowGuiEnabled)
+	setToggleVisual(autoGuiBtn, autoShowGuiEnabled, autoGuiCard, autoGuiStroke)
 	if autoShowGuiEnabled then
 		showGuiNow()
 	end
@@ -2118,7 +2274,7 @@ end)
 autoPickupBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(autoPickupBtn)
 	autoPickupEnabled = not autoPickupEnabled
-	setToggleVisual(autoPickupBtn, autoPickupEnabled)
+	setToggleVisual(autoPickupBtn, autoPickupEnabled, autoPickupCard, autoPickupStroke)
 	refreshWorldCaches()
 	syncStateToTeleport()
 end)
@@ -2126,7 +2282,7 @@ end)
 autoStealBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(autoStealBtn)
 	autoStealEnabled = not autoStealEnabled
-	setToggleVisual(autoStealBtn, autoStealEnabled)
+	setToggleVisual(autoStealBtn, autoStealEnabled, autoStealCard, autoStealStroke)
 	refreshWorldCaches()
 	syncStateToTeleport()
 end)
@@ -2134,7 +2290,7 @@ end)
 eggEspBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(eggEspBtn)
 	eggEspEnabled = not eggEspEnabled
-	setToggleVisual(eggEspBtn, eggEspEnabled)
+	setToggleVisual(eggEspBtn, eggEspEnabled, eggEspCard, eggEspStroke)
 	if eggEspEnabled then
 		refreshEggEsp()
 	else
@@ -2146,14 +2302,14 @@ end)
 antiAfkBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(antiAfkBtn)
 	antiAfkEnabled = not antiAfkEnabled
-	setToggleVisual(antiAfkBtn, antiAfkEnabled)
+	setToggleVisual(antiAfkBtn, antiAfkEnabled, antiAfkCard, antiAfkStroke)
 	syncStateToTeleport()
 end)
 
 speedJumpBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(speedJumpBtn)
 	speedJumpEnabled = not speedJumpEnabled
-	setToggleVisual(speedJumpBtn, speedJumpEnabled)
+	setToggleVisual(speedJumpBtn, speedJumpEnabled, speedJumpCard, speedJumpStroke)
 	if not speedJumpEnabled then
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		if hum then
@@ -2167,7 +2323,7 @@ end)
 noclipBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(noclipBtn)
 	noclipEnabled = not noclipEnabled
-	setToggleVisual(noclipBtn, noclipEnabled)
+	setToggleVisual(noclipBtn, noclipEnabled, noclipCard, noclipStroke)
 	rebuildCharacterPartsCache(player.Character)
 	if not noclipEnabled then
 		for _, part in ipairs(cachedCharParts) do
@@ -2182,7 +2338,7 @@ end)
 espBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(espBtn)
 	espEnabled = not espEnabled
-	setToggleVisual(espBtn, espEnabled)
+	setToggleVisual(espBtn, espEnabled, espCard, espStroke)
 	refreshAllEsp()
 	syncStateToTeleport()
 end)
@@ -2190,14 +2346,14 @@ end)
 aimbotBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(aimbotBtn)
 	aimbotEnabled = not aimbotEnabled
-	setToggleVisual(aimbotBtn, aimbotEnabled)
+	setToggleVisual(aimbotBtn, aimbotEnabled, aimbotCard, aimbotStroke)
 	syncStateToTeleport()
 end)
 
 flyBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(flyBtn)
 	flyEnabled = not flyEnabled
-	setToggleVisual(flyBtn, flyEnabled)
+	setToggleVisual(flyBtn, flyEnabled, flyCard, flyStroke)
 	if flyEnabled then
 		startFly()
 	else
@@ -2209,21 +2365,21 @@ end)
 antiKbBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(antiKbBtn)
 	antiKbEnabled = not antiKbEnabled
-	setToggleVisual(antiKbBtn, antiKbEnabled)
+	setToggleVisual(antiKbBtn, antiKbEnabled, antiKbCard, antiKbStroke)
 	syncStateToTeleport()
 end)
 
 antiKillBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(antiKillBtn)
 	antiKillEnabled = not antiKillEnabled
-	setToggleVisual(antiKillBtn, antiKillEnabled)
+	setToggleVisual(antiKillBtn, antiKillEnabled, antiKillCard, antiKillStroke)
 	syncStateToTeleport()
 end)
 
 antiBossBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(antiBossBtn)
 	antiBossEnabled = not antiBossEnabled
-	setToggleVisual(antiBossBtn, antiBossEnabled)
+	setToggleVisual(antiBossBtn, antiBossEnabled, antiBossCard, antiBossStroke)
 	refreshWorldCaches()
 	syncStateToTeleport()
 end)
@@ -2419,6 +2575,56 @@ end
 dashBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(dashBtn)
 	performDashForward()
+end)
+
+camFixBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(camFixBtn)
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	camera.CameraType = Enum.CameraType.Custom
+	if hum then
+		camera.CameraSubject = hum
+	end
+	statusLabel.Text = tr("camFixedStatus")
+end)
+
+safeDashToolBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(safeDashToolBtn)
+	performDashForward()
+end)
+
+diagReportBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(diagReportBtn)
+	local activeList = {}
+	local checks = {
+		{ name = "Fly", on = flyEnabled },
+		{ name = "Noclip", on = noclipEnabled },
+		{ name = "SpeedJump", on = speedJumpEnabled },
+		{ name = "ESP", on = espEnabled },
+		{ name = "EggESP", on = eggEspEnabled },
+		{ name = "Aimbot", on = aimbotEnabled },
+		{ name = "AntiAFK", on = antiAfkEnabled },
+		{ name = "AntiKB", on = antiKbEnabled },
+		{ name = "SafeGuard", on = antiKillEnabled },
+		{ name = "BossAvoid", on = antiBossEnabled }
+	}
+	for _, item in ipairs(checks) do
+		if item.on then
+			table.insert(activeList, item.name)
+		end
+	end
+	local activeStr = (#activeList > 0) and table.concat(activeList, ", ") or "none (all OFF)"
+	local reportMsg = string.format(
+		"Ping: %d ms | Players: %d/%d | Speed: %d | Active: %s",
+		getPingMs(),
+		#Players:GetPlayers(),
+		getMaxSlots(),
+		flySpeed,
+		activeStr
+	)
+	appendAiMessage("TOOLS", reportMsg, false)
+	statusLabel.Text = tr("diagSentStatus")
+	selectTab("ai")
 end)
 
 local saverListIds = { 1, 2, 3, 4, 5, 6, 7, 100 }
@@ -2859,7 +3065,7 @@ end)
 
 local isMinimized = false
 local fullSize = mainFrame.Size
-local minSize = UDim2.new(0, 376, 0, 44)
+local minSize = UDim2.new(0, 382, 0, 44)
 
 minBtn.MouseButton1Click:Connect(function()
 	animateButtonPress(minBtn)
@@ -2871,6 +3077,7 @@ minBtn.MouseButton1Click:Connect(function()
 		cheatsPage.Visible = false
 		movePage.Visible = false
 		aiPage.Visible = false
+		toolsPage.Visible = false
 		infoPage.Visible = false
 		settingsPage.Visible = false
 		footerBar.Visible = false
