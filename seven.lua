@@ -147,6 +147,18 @@ local i18n = {
 		zeroNine = "ДЕ 0/9",
 		tpPlayer = "ДО ГРАВЦЯ",
 		escape = "ВТЕЧА!",
+		playerSearchPlaceholder = "Впишіть нік або UserId гравця...",
+		playerFindBtn = "ЗНАЙТИ",
+		playerJoinBtn = "ПРИЄДНАТИСЯ",
+		playerGoBtn = "ПІДІЙТИ",
+		playerNotFound = "Гравця не знайдено",
+		playerSearching = "Пошук гравця...",
+		playerScanningServers = "Пошук сервера гравця %s...",
+		playerServerFound = "Сервер знайдено! Підключення...",
+		playerInServer = "На цьому сервері",
+		playerOtherServer = "В іншій сесії • Натисніть ПРИЄДНАТИСЯ",
+		playerInfoFormat = "%s (@%s) • ID: %d",
+		joiningPlayerServer = "Перехід на сервер до %s...",
 		statusReady = "Статус: Safe Mode активний (без кіку)",
 		cheatInfo = "Описи модулів • Клавіша E: меню • Усі модулі стартують ВИМК",
 		autoGuiTitle = "АВТО-ГУІ ПРИ ПЕРЕЗАХОДІ",
@@ -268,6 +280,18 @@ local i18n = {
 		zeroNine = "FIND 0/9",
 		tpPlayer = "TO PLAYER",
 		escape = "ESCAPE!",
+		playerSearchPlaceholder = "Enter username or UserId...",
+		playerFindBtn = "FIND",
+		playerJoinBtn = "JOIN",
+		playerGoBtn = "GO TO",
+		playerNotFound = "Player not found",
+		playerSearching = "Searching player...",
+		playerScanningServers = "Locating %s's server...",
+		playerServerFound = "Server located! Joining...",
+		playerInServer = "In current server",
+		playerOtherServer = "Another session • Tap JOIN",
+		playerInfoFormat = "%s (@%s) • ID: %d",
+		joiningPlayerServer = "Joining server for %s...",
 		statusReady = "Status: Safe Mode active (anti-kick)",
 		cheatInfo = "Module descriptions • Key E: menu • All start OFF",
 		autoGuiTitle = "AUTO-GUI ON REJOIN",
@@ -689,7 +713,7 @@ ui.settingsTabBtn.MouseButton1Click:Connect(function() animateButtonPress(ui.set
 
 do
 	local statsCard = Instance.new("Frame")
-	statsCard.Size = UDim2.new(1, 0, 0, 56)
+	statsCard.Size = UDim2.new(1, 0, 0, 50)
 	statsCard.BackgroundColor3 = Color3.fromRGB(24, 28, 38)
 	statsCard.BorderSizePixel = 0
 	safeSetParent(statsCard, ui.saversPage)
@@ -697,19 +721,19 @@ do
 	addStroke(statsCard, Color3.fromRGB(52, 62, 86), 1)
 
 	ui.pingPlayersLabel = Instance.new("TextLabel")
-	ui.pingPlayersLabel.Size = UDim2.new(1, -14, 0, 22)
-	ui.pingPlayersLabel.Position = UDim2.new(0, 8, 0, 5)
+	ui.pingPlayersLabel.Size = UDim2.new(1, -14, 0, 20)
+	ui.pingPlayersLabel.Position = UDim2.new(0, 8, 0, 4)
 	ui.pingPlayersLabel.BackgroundTransparency = 1
 	ui.pingPlayersLabel.Text = ""
 	ui.pingPlayersLabel.TextColor3 = Color3.fromRGB(115, 232, 168)
-	ui.pingPlayersLabel.TextSize = 12
+	ui.pingPlayersLabel.TextSize = 11
 	ui.pingPlayersLabel.Font = Enum.Font.GothamBold
 	ui.pingPlayersLabel.TextXAlignment = Enum.TextXAlignment.Left
 	safeSetParent(ui.pingPlayersLabel, statsCard)
 
 	ui.serverInfoLabel = Instance.new("TextLabel")
-	ui.serverInfoLabel.Size = UDim2.new(1, -14, 0, 20)
-	ui.serverInfoLabel.Position = UDim2.new(0, 8, 0, 29)
+	ui.serverInfoLabel.Size = UDim2.new(1, -14, 0, 18)
+	ui.serverInfoLabel.Position = UDim2.new(0, 8, 0, 26)
 	ui.serverInfoLabel.BackgroundTransparency = 1
 	ui.serverInfoLabel.Text = "Place: " .. tostring(game.PlaceId)
 	ui.serverInfoLabel.TextColor3 = Color3.fromRGB(178, 192, 222)
@@ -719,11 +743,116 @@ do
 	ui.serverInfoLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	safeSetParent(ui.serverInfoLabel, statsCard)
 
-	local actionBar = Instance.new("Frame")
-	actionBar.Size = UDim2.new(1, 0, 0, 32)
-	actionBar.Position = UDim2.new(0, 0, 0, 62)
-	actionBar.BackgroundTransparency = 1
-	safeSetParent(actionBar, ui.saversPage)
+	local searchBar = Instance.new("Frame")
+	searchBar.Size = UDim2.new(1, 0, 0, 32)
+	searchBar.Position = UDim2.new(0, 0, 0, 54)
+	searchBar.BackgroundColor3 = Color3.fromRGB(24, 28, 38)
+	searchBar.BorderSizePixel = 0
+	safeSetParent(searchBar, ui.saversPage)
+	addCorner(searchBar, 8)
+	addStroke(searchBar, Color3.fromRGB(48, 57, 78), 1)
+
+	ui.playerLookupBox = Instance.new("TextBox")
+	ui.playerLookupBox.Size = UDim2.new(0.67, -6, 1, -6)
+	ui.playerLookupBox.Position = UDim2.new(0, 4, 0, 3)
+	ui.playerLookupBox.BackgroundColor3 = Color3.fromRGB(16, 19, 26)
+	ui.playerLookupBox.BorderSizePixel = 0
+	ui.playerLookupBox.Text = ""
+	ui.playerLookupBox.PlaceholderText = ""
+	ui.playerLookupBox.PlaceholderColor3 = Color3.fromRGB(125, 140, 170)
+	ui.playerLookupBox.TextColor3 = Color3.fromRGB(245, 248, 255)
+	ui.playerLookupBox.TextSize = 10
+	ui.playerLookupBox.Font = Enum.Font.Gotham
+	ui.playerLookupBox.TextXAlignment = Enum.TextXAlignment.Left
+	ui.playerLookupBox.ClearTextOnFocus = false
+	safeSetParent(ui.playerLookupBox, searchBar)
+	addCorner(ui.playerLookupBox, 6)
+
+	ui.playerClearSearchBtn = Instance.new("TextButton")
+	ui.playerClearSearchBtn.Size = UDim2.new(0.08, -2, 1, -6)
+	ui.playerClearSearchBtn.Position = UDim2.new(0.68, 0, 0, 3)
+	ui.playerClearSearchBtn.BackgroundColor3 = Color3.fromRGB(48, 54, 70)
+	ui.playerClearSearchBtn.BorderSizePixel = 0
+	ui.playerClearSearchBtn.Text = "×"
+	ui.playerClearSearchBtn.TextColor3 = Color3.fromRGB(225, 232, 248)
+	ui.playerClearSearchBtn.TextSize = 13
+	ui.playerClearSearchBtn.Font = Enum.Font.GothamBold
+	safeSetParent(ui.playerClearSearchBtn, searchBar)
+	addCorner(ui.playerClearSearchBtn, 6)
+
+	ui.playerFindBtn = Instance.new("TextButton")
+	ui.playerFindBtn.Size = UDim2.new(0.22, -4, 1, -6)
+	ui.playerFindBtn.Position = UDim2.new(0.77, 0, 0, 3)
+	ui.playerFindBtn.BackgroundColor3 = Color3.fromRGB(56, 108, 228)
+	ui.playerFindBtn.BorderSizePixel = 0
+	ui.playerFindBtn.Text = ""
+	ui.playerFindBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	ui.playerFindBtn.TextSize = 9
+	ui.playerFindBtn.Font = Enum.Font.GothamBold
+	safeSetParent(ui.playerFindBtn, searchBar)
+	addCorner(ui.playerFindBtn, 6)
+
+	ui.playerResultCard = Instance.new("Frame")
+	ui.playerResultCard.Size = UDim2.new(1, 0, 0, 62)
+	ui.playerResultCard.Position = UDim2.new(0, 0, 0, 90)
+	ui.playerResultCard.BackgroundColor3 = Color3.fromRGB(27, 33, 46)
+	ui.playerResultCard.BorderSizePixel = 0
+	ui.playerResultCard.Visible = false
+	safeSetParent(ui.playerResultCard, ui.saversPage)
+	addCorner(ui.playerResultCard, 9)
+	ui.playerCardStroke = addStroke(ui.playerResultCard, Color3.fromRGB(70, 92, 138), 1.2)
+
+	ui.playerAvatarImg = Instance.new("ImageLabel")
+	ui.playerAvatarImg.Size = UDim2.new(0, 48, 0, 48)
+	ui.playerAvatarImg.Position = UDim2.new(0, 7, 0.5, -24)
+	ui.playerAvatarImg.BackgroundColor3 = Color3.fromRGB(18, 22, 30)
+	ui.playerAvatarImg.BorderSizePixel = 0
+	ui.playerAvatarImg.Image = ""
+	safeSetParent(ui.playerAvatarImg, ui.playerResultCard)
+	addCorner(ui.playerAvatarImg, 9)
+	addStroke(ui.playerAvatarImg, Color3.fromRGB(82, 134, 245), 1)
+
+	ui.playerNameLbl = Instance.new("TextLabel")
+	ui.playerNameLbl.Size = UDim2.new(0.44, -6, 0, 22)
+	ui.playerNameLbl.Position = UDim2.new(0, 61, 0, 8)
+	ui.playerNameLbl.BackgroundTransparency = 1
+	ui.playerNameLbl.Text = ""
+	ui.playerNameLbl.TextColor3 = Color3.fromRGB(245, 248, 255)
+	ui.playerNameLbl.TextSize = 10
+	ui.playerNameLbl.Font = Enum.Font.GothamBold
+	ui.playerNameLbl.TextXAlignment = Enum.TextXAlignment.Left
+	ui.playerNameLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	safeSetParent(ui.playerNameLbl, ui.playerResultCard)
+
+	ui.playerServerStatusLbl = Instance.new("TextLabel")
+	ui.playerServerStatusLbl.Size = UDim2.new(0.44, -6, 0, 20)
+	ui.playerServerStatusLbl.Position = UDim2.new(0, 61, 0, 32)
+	ui.playerServerStatusLbl.BackgroundTransparency = 1
+	ui.playerServerStatusLbl.Text = ""
+	ui.playerServerStatusLbl.TextColor3 = Color3.fromRGB(115, 232, 168)
+	ui.playerServerStatusLbl.TextSize = 9
+	ui.playerServerStatusLbl.Font = Enum.Font.GothamSemibold
+	ui.playerServerStatusLbl.TextXAlignment = Enum.TextXAlignment.Left
+	ui.playerServerStatusLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	safeSetParent(ui.playerServerStatusLbl, ui.playerResultCard)
+
+	ui.playerJoinBtn = Instance.new("TextButton")
+	ui.playerJoinBtn.Size = UDim2.new(0.28, -4, 0, 36)
+	ui.playerJoinBtn.Position = UDim2.new(0.71, 0, 0.5, -18)
+	ui.playerJoinBtn.BackgroundColor3 = Color3.fromRGB(45, 145, 95)
+	ui.playerJoinBtn.BorderSizePixel = 0
+	ui.playerJoinBtn.Text = ""
+	ui.playerJoinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	ui.playerJoinBtn.TextSize = 8
+	ui.playerJoinBtn.Font = Enum.Font.GothamBold
+	safeSetParent(ui.playerJoinBtn, ui.playerResultCard)
+	addCorner(ui.playerJoinBtn, 7)
+
+	ui.actionBar = Instance.new("Frame")
+	ui.actionBar.Size = UDim2.new(1, 0, 0, 30)
+	ui.actionBar.Position = UDim2.new(0, 0, 0, 90)
+	ui.actionBar.BackgroundTransparency = 1
+	safeSetParent(ui.actionBar, ui.saversPage)
 
 	local function makeQuickBtn(color3, xScale, wScale)
 		local b = Instance.new("TextButton")
@@ -735,7 +864,7 @@ do
 		b.TextColor3 = Color3.fromRGB(255, 255, 255)
 		b.TextSize = 9
 		b.Font = Enum.Font.GothamBold
-		safeSetParent(b, actionBar)
+		safeSetParent(b, ui.actionBar)
 		addCorner(b, 8)
 		return b
 	end
@@ -748,19 +877,19 @@ end
 
 ui.statusLabel = Instance.new("TextLabel")
 ui.statusLabel.Size = UDim2.new(1, 0, 0, 18)
-ui.statusLabel.Position = UDim2.new(0, 0, 0, 98)
+ui.statusLabel.Position = UDim2.new(0, 0, 0, 124)
 ui.statusLabel.BackgroundTransparency = 1
 ui.statusLabel.Text = ""
 ui.statusLabel.TextColor3 = Color3.fromRGB(228, 192, 114)
-ui.statusLabel.TextSize = 11
+ui.statusLabel.TextSize = 10
 ui.statusLabel.Font = Enum.Font.GothamSemibold
 ui.statusLabel.TextXAlignment = Enum.TextXAlignment.Left
 ui.statusLabel.TextTruncate = Enum.TextTruncate.AtEnd
 safeSetParent(ui.statusLabel, ui.saversPage)
 
 ui.saversScroll = Instance.new("ScrollingFrame")
-ui.saversScroll.Size = UDim2.new(1, 0, 1, -120)
-ui.saversScroll.Position = UDim2.new(0, 0, 0, 120)
+ui.saversScroll.Size = UDim2.new(1, 0, 1, -144)
+ui.saversScroll.Position = UDim2.new(0, 0, 0, 144)
 ui.saversScroll.BackgroundColor3 = Color3.fromRGB(22, 26, 35)
 ui.saversScroll.BackgroundTransparency = 0.15
 ui.saversScroll.BorderSizePixel = 0
@@ -768,6 +897,20 @@ ui.saversScroll.ScrollBarThickness = 4
 ui.saversScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 safeSetParent(ui.saversScroll, ui.saversPage)
 addCorner(ui.saversScroll, 10)
+
+local function syncSaversLayoutPositions()
+	if ui.playerResultCard.Visible then
+		ui.actionBar.Position = UDim2.new(0, 0, 0, 156)
+		ui.statusLabel.Position = UDim2.new(0, 0, 0, 190)
+		ui.saversScroll.Position = UDim2.new(0, 0, 0, 210)
+		ui.saversScroll.Size = UDim2.new(1, 0, 1, -210)
+	else
+		ui.actionBar.Position = UDim2.new(0, 0, 0, 90)
+		ui.statusLabel.Position = UDim2.new(0, 0, 0, 124)
+		ui.saversScroll.Position = UDim2.new(0, 0, 0, 144)
+		ui.saversScroll.Size = UDim2.new(1, 0, 1, -144)
+	end
+end
 
 ui.scrollLayout = Instance.new("UIListLayout")
 ui.scrollLayout.Padding = UDim.new(0, 6)
@@ -1410,6 +1553,8 @@ local function setToggleVisual(cardObj, isEnabled)
 	end
 end
 
+local foundTargetData = nil
+
 local function refreshAllTextsAndTheme()
 	local th = themes[currentThemeKey] or themes.blue
 	TweenService:Create(ui.accentLine, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundColor3 = th.accent }):Play()
@@ -1418,6 +1563,8 @@ local function refreshAllTextsAndTheme()
 	ui.loadCardStroke.Color = th.accent
 	ui.progressFill.BackgroundColor3 = th.accent
 	ui.aiSendBtn.BackgroundColor3 = th.activeTab
+	ui.playerFindBtn.BackgroundColor3 = th.activeTab
+	ui.playerCardStroke.Color = th.accent
 
 	ui.titleLabel.Text = tr("title")
 	ui.reopenBtn.Text = tr("reopen")
@@ -1429,6 +1576,14 @@ local function refreshAllTextsAndTheme()
 	ui.toolsTabBtn.Text = tr("tabTools")
 	ui.infoTabBtn.Text = tr("tabInfo")
 	ui.settingsTabBtn.Text = tr("tabSettings")
+
+	ui.playerLookupBox.PlaceholderText = tr("playerSearchPlaceholder")
+	ui.playerFindBtn.Text = tr("playerFindBtn")
+	if foundTargetData and foundTargetData.inCurrentServer then
+		ui.playerJoinBtn.Text = tr("playerGoBtn")
+	else
+		ui.playerJoinBtn.Text = tr("playerJoinBtn")
+	end
 
 	ui.refreshBtn.Text = tr("refresh")
 	ui.zeroNineBtn.Text = tr("zeroNine")
@@ -2479,6 +2634,342 @@ ui.diagReportBtn.MouseButton1Click:Connect(function()
 	selectTab("ai")
 end)
 
+local lookupBusy = false
+local searchGeneration = 0
+
+local function fetchPlayerAvatar(userId)
+	local okThumb, contentUrl = pcall(function()
+		return Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+	end)
+	if okThumb and type(contentUrl) == "string" and contentUrl ~= "" then
+		return contentUrl
+	end
+	return "rbxthumb://type=AvatarHeadShot&id=" .. tostring(userId) .. "&w=150&h=150"
+end
+
+local function httpGetJson(urlStr)
+	local okReq, res = pcall(function()
+		local reqFn = HttpService["RequestAsync"]
+		if type(reqFn) == "function" then
+			return reqFn(HttpService, {
+				Url = urlStr,
+				Method = "GET",
+				Headers = {
+					["Accept"] = "application/json"
+				}
+			})
+		end
+		return nil
+	end)
+	if okReq and type(res) == "table" and res.Success and type(res.Body) == "string" then
+		local okDec, data = pcall(function()
+			return HttpService:JSONDecode(res.Body)
+		end)
+		if okDec and type(data) == "table" then
+			return data
+		end
+	end
+	return nil
+end
+
+local function httpPostJson(urlStr, bodyTable)
+	local okReq, res = pcall(function()
+		local reqFn = HttpService["RequestAsync"]
+		if type(reqFn) == "function" then
+			return reqFn(HttpService, {
+				Url = urlStr,
+				Method = "POST",
+				Headers = {
+					["Content-Type"] = "application/json",
+					["Accept"] = "application/json"
+				},
+				Body = HttpService:JSONEncode(bodyTable)
+			})
+		end
+		return nil
+	end)
+	if okReq and type(res) == "table" and res.Success and type(res.Body) == "string" then
+		local okDec, data = pcall(function()
+			return HttpService:JSONDecode(res.Body)
+		end)
+		if okDec and type(data) == "table" then
+			return data
+		end
+	end
+	return nil
+end
+
+local function findServerInstanceByUserId(targetUserId)
+	local thumbResp = httpGetJson("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=" .. tostring(targetUserId) .. "&size=150x150&format=Png&isCircular=false")
+	local targetImageUrl = nil
+	if thumbResp and type(thumbResp.data) == "table" and thumbResp.data[1] and type(thumbResp.data[1].imageUrl) == "string" then
+		targetImageUrl = thumbResp.data[1].imageUrl
+	end
+
+	local cursor = nil
+	for _ = 1, 6 do
+		local url = "https://games.roblox.com/v1/games/" .. tostring(game.PlaceId) .. "/servers/Public?sortOrder=Asc&limit=100"
+		if cursor and cursor ~= "" then
+			url = url .. "&cursor=" .. HttpService:UrlEncode(cursor)
+		end
+		local serversResp = httpGetJson(url)
+		if not serversResp or type(serversResp.data) ~= "table" then
+			break
+		end
+
+		local batchRequests = {}
+		local tokenToServerId = {}
+
+		for _, srv in ipairs(serversResp.data) do
+			if type(srv) == "table" and type(srv.id) == "string" and type(srv.playerTokens) == "table" then
+				for _, pToken in ipairs(srv.playerTokens) do
+					if type(pToken) == "string" and #batchRequests < 100 then
+						local reqId = tostring(srv.id) .. ":" .. tostring(#batchRequests + 1)
+						tokenToServerId[reqId] = srv.id
+						table.insert(batchRequests, {
+							requestId = reqId,
+							token = pToken,
+							type = "AvatarHeadShot",
+							size = "150x150",
+							format = "Png",
+							isCircular = false
+						})
+					end
+				end
+			end
+		end
+
+		if targetImageUrl and #batchRequests > 0 then
+			local batchResp = httpPostJson("https://thumbnails.roblox.com/v1/batch", batchRequests)
+			if batchResp and type(batchResp.data) == "table" then
+				for _, item in ipairs(batchResp.data) do
+					if type(item) == "table" and item.imageUrl == targetImageUrl and type(item.requestId) == "string" then
+						local matchedJobId = tokenToServerId[item.requestId]
+						if matchedJobId then
+							return matchedJobId
+						end
+					end
+				end
+			end
+		end
+
+		cursor = serversResp.nextPageCursor
+		if not cursor or cursor == "" then
+			break
+		end
+	end
+
+	return nil
+end
+
+local function resolveTargetPlayer(rawQuery)
+	local cleaned = string.gsub(rawQuery or "", "^%s*(.-)%s*$", "%1")
+	if cleaned == "" then
+		return nil
+	end
+
+	local cleanLower = string.lower(cleaned)
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if string.lower(plr.Name) == cleanLower or string.lower(plr.DisplayName) == cleanLower or tostring(plr.UserId) == cleaned then
+			return {
+				userId = plr.UserId,
+				username = plr.Name,
+				displayName = plr.DisplayName,
+				inCurrentServer = true,
+				livePlayer = plr
+			}
+		end
+	end
+
+	local numericId = tonumber(cleaned)
+	if numericId and numericId > 0 then
+		local resolvedName = nil
+		local okName, fetchedName = pcall(function()
+			return Players:GetNameFromUserIdAsync(numericId)
+		end)
+		if okName and type(fetchedName) == "string" and fetchedName ~= "" then
+			resolvedName = fetchedName
+		end
+		if resolvedName then
+			return {
+				userId = numericId,
+				username = resolvedName,
+				displayName = resolvedName,
+				inCurrentServer = false,
+				livePlayer = nil
+			}
+		end
+		return nil
+	end
+
+	local okId, userId = pcall(function()
+		return Players:GetUserIdFromNameAsync(cleaned)
+	end)
+	if okId and type(userId) == "number" and userId > 0 then
+		local resolvedName = cleaned
+		pcall(function()
+			resolvedName = Players:GetNameFromUserIdAsync(userId)
+		end)
+		return {
+			userId = userId,
+			username = resolvedName,
+			displayName = resolvedName,
+			inCurrentServer = false,
+			livePlayer = nil
+		}
+	end
+
+	return nil
+end
+
+local function hidePlayerResultCard()
+	foundTargetData = nil
+	ui.playerResultCard.Visible = false
+	syncSaversLayoutPositions()
+end
+
+local function searchAndShowPlayer(rawQuery)
+	local trimmed = string.gsub(rawQuery or "", "^%s*(.-)%s*$", "%1")
+	if trimmed == "" then
+		hidePlayerResultCard()
+		return
+	end
+
+	searchGeneration += 1
+	local currentGen = searchGeneration
+	lookupBusy = true
+	ui.statusLabel.Text = tr("playerSearching")
+
+	task.spawn(function()
+		local info = resolveTargetPlayer(trimmed)
+		if currentGen ~= searchGeneration then
+			return
+		end
+		lookupBusy = false
+
+		if not info then
+			hidePlayerResultCard()
+			ui.statusLabel.Text = tr("playerNotFound")
+			return
+		end
+
+		info.avatarUrl = fetchPlayerAvatar(info.userId)
+		if currentGen ~= searchGeneration then
+			return
+		end
+		foundTargetData = info
+
+		ui.playerAvatarImg.Image = info.avatarUrl
+		ui.playerNameLbl.Text = string.format(tr("playerInfoFormat"), info.displayName, info.username, info.userId)
+		if info.inCurrentServer then
+			ui.playerServerStatusLbl.Text = tr("playerInServer")
+			ui.playerServerStatusLbl.TextColor3 = Color3.fromRGB(115, 232, 168)
+			ui.playerJoinBtn.Text = tr("playerGoBtn")
+			ui.playerJoinBtn.BackgroundColor3 = Color3.fromRGB(56, 108, 228)
+		else
+			ui.playerServerStatusLbl.Text = tr("playerOtherServer")
+			ui.playerServerStatusLbl.TextColor3 = Color3.fromRGB(228, 192, 114)
+			ui.playerJoinBtn.Text = tr("playerJoinBtn")
+			ui.playerJoinBtn.BackgroundColor3 = Color3.fromRGB(45, 145, 95)
+		end
+
+		ui.playerResultCard.Visible = true
+		syncSaversLayoutPositions()
+		ui.statusLabel.Text = string.format(tr("playerInfoFormat"), info.displayName, info.username, info.userId)
+	end)
+end
+
+local function joinFoundPlayerServer()
+	if not foundTargetData then
+		return
+	end
+
+	if foundTargetData.inCurrentServer and foundTargetData.livePlayer then
+		local liveChar = foundTargetData.livePlayer.Character
+		local targetRoot = liveChar and liveChar:FindFirstChild("HumanoidRootPart")
+		if targetRoot and smoothMoveToCFrame(targetRoot.CFrame) then
+			ui.statusLabel.Text = string.format(tr("tpToPlayer"), foundTargetData.displayName)
+			return
+		end
+	end
+
+	local targetInfo = foundTargetData
+	local payload = syncStateToTeleport()
+	ui.statusLabel.Text = string.format(tr("playerScanningServers"), targetInfo.username)
+
+	task.spawn(function()
+		local foundJobId = findServerInstanceByUserId(targetInfo.userId)
+		if foundJobId and foundJobId ~= "" then
+			ui.statusLabel.Text = tr("playerServerFound")
+			local okInst = pcall(function()
+				TeleportService:TeleportToPlaceInstance(game.PlaceId, foundJobId, player)
+			end)
+			if okInst then
+				return
+			end
+		end
+
+		ui.statusLabel.Text = string.format(tr("joiningPlayerServer"), targetInfo.username)
+		local options = Instance.new("TeleportOptions")
+		options:SetTeleportData({
+			EggStealCheatState = payload,
+			TargetUserId = targetInfo.userId,
+			TargetUsername = targetInfo.username
+		})
+
+		local ok = pcall(function()
+			TeleportService:TeleportAsync(game.PlaceId, { player }, options)
+		end)
+		if not ok then
+			local okFallback, errFallback = pcall(function()
+				TeleportService:Teleport(game.PlaceId, player)
+			end)
+			if not okFallback then
+				ui.statusLabel.Text = tostring(errFallback)
+			end
+		end
+	end)
+end
+
+ui.playerFindBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(ui.playerFindBtn)
+	searchAndShowPlayer(ui.playerLookupBox.Text)
+end)
+
+ui.playerClearSearchBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(ui.playerClearSearchBtn)
+	ui.playerLookupBox.Text = ""
+	hidePlayerResultCard()
+	ui.statusLabel.Text = tr("statusReady")
+end)
+
+local typingDebounceId = 0
+ui.playerLookupBox:GetPropertyChangedSignal("Text"):Connect(function()
+	typingDebounceId += 1
+	local myId = typingDebounceId
+	local val = string.gsub(ui.playerLookupBox.Text or "", "^%s*(.-)%s*$", "%1")
+	if val == "" then
+		hidePlayerResultCard()
+		return
+	end
+	task.delay(0.55, function()
+		if myId == typingDebounceId then
+			searchAndShowPlayer(val)
+		end
+	end)
+end)
+
+ui.playerLookupBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then
+		searchAndShowPlayer(ui.playerLookupBox.Text)
+	end
+end)
+
+ui.playerJoinBtn.MouseButton1Click:Connect(function()
+	animateButtonPress(ui.playerJoinBtn)
+	joinFoundPlayerServer()
+end)
+
 local saverListIds = { 1, 2, 3, 4, 5, 6, 7, 100 }
 
 local function getFallbackSaverCFrame(index)
@@ -3017,6 +3508,7 @@ makeDraggable(ui.mainFrame, ui.topBar)
 makeDraggable(ui.reopenBtn, ui.reopenBtn)
 
 refreshAllTextsAndTheme()
+syncSaversLayoutPositions()
 clearAiChat()
 appendAiMessage("AI", tr("aiWelcome"), false)
 updateStats()
