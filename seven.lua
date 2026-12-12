@@ -147,18 +147,20 @@ local i18n = {
 		zeroNine = "ДЕ 0/9",
 		tpPlayer = "ДО ГРАВЦЯ",
 		escape = "ВТЕЧА!",
-		playerSearchPlaceholder = "Впишіть нік або UserId гравця...",
+		playerSearchPlaceholder = "Нік (@username) або UserId гравця...",
 		playerFindBtn = "ЗНАЙТИ",
 		playerJoinBtn = "ПРИЄДНАТИСЯ",
 		playerGoBtn = "ПІДІЙТИ",
 		playerNotFound = "Гравця не знайдено",
 		playerSearching = "Пошук гравця...",
-		playerScanningServers = "Пошук сервера гравця %s...",
+		playerScanningServers = "Пошук гри та сервера %s...",
 		playerServerFound = "Сервер знайдено! Підключення...",
-		playerInServer = "На цьому сервері",
-		playerOtherServer = "В іншій сесії • Натисніть ПРИЄДНАТИСЯ",
+		playerInServer = "На цьому сервері • Натисніть ПІДІЙТИ",
+		playerOtherServer = "Знайдено у грі • Натисніть ПРИЄДНАТИСЯ",
+		playerReadyToJoin = "Готово • Натисніть ПРИЄДНАТИСЯ для входу",
+		playerPrivateOrOffline = "Не вдалося отримати сесію (приватний сервер / офлайн)",
 		playerInfoFormat = "%s (@%s) • ID: %d",
-		joiningPlayerServer = "Перехід на сервер до %s...",
+		joiningPlayerServer = "Перехід до гри гравця %s...",
 		statusReady = "Статус: Safe Mode активний (без кіку)",
 		cheatInfo = "Описи модулів • Клавіша E: меню • Усі модулі стартують ВИМК",
 		autoGuiTitle = "АВТО-ГУІ ПРИ ПЕРЕЗАХОДІ",
@@ -168,7 +170,7 @@ local i18n = {
 		autoStealTitle = "АВТО-КРАДІЖКА (Safe Steal)",
 		autoStealDesc = "Опис: допомагає швидко підбирати цільові підказки поруч у безпечному темпі без різких стрибків.",
 		eggEspTitle = "ЕСП ЯЄЦЬ / ЦІЛЕЙ (Egg ESP)",
-		eggEspDesc = "Опис: підсвічує об'єкти з яєцями/лутом і показує відстань у метрах без зміни властивостей світу.",
+		eggEspDesc = "Опис: підсвічує об'єкти з яєцями/лутом і покає відстань у метрах без зміни властивостей світу.",
 		antiAfkTitle = "АНТИ-АФК (Anti-AFK)",
 		antiAfkDesc = "Опис: запобігає серверному виходу за бездіяльність при тривалому очікуванні.",
 		aimbotTitle = "АЇМБОТ (Soft Aim)",
@@ -286,12 +288,14 @@ local i18n = {
 		playerGoBtn = "GO TO",
 		playerNotFound = "Player not found",
 		playerSearching = "Searching player...",
-		playerScanningServers = "Locating %s's server...",
+		playerScanningServers = "Locating %s's game & server...",
 		playerServerFound = "Server located! Joining...",
-		playerInServer = "In current server",
-		playerOtherServer = "Another session • Tap JOIN",
+		playerInServer = "In current server • Tap GO TO",
+		playerOtherServer = "In game • Tap JOIN to enter",
+		playerReadyToJoin = "Ready • Tap JOIN to connect",
+		playerPrivateOrOffline = "Unable to join session (private server / offline)",
 		playerInfoFormat = "%s (@%s) • ID: %d",
-		joiningPlayerServer = "Joining server for %s...",
+		joiningPlayerServer = "Joining game for %s...",
 		statusReady = "Status: Safe Mode active (anti-kick)",
 		cheatInfo = "Module descriptions • Key E: menu • All start OFF",
 		autoGuiTitle = "AUTO-GUI ON REJOIN",
@@ -1698,6 +1702,55 @@ local function refreshAllTextsAndTheme()
 	refreshTabsVisual(false)
 end
 
+local function getUniversalHttpFn()
+	if type(_G) == "table" then
+		for _, fnName in ipairs({ "request", "http_request", "syn_request" }) do
+			if type(_G[fnName]) == "function" then
+				return _G[fnName]
+			end
+		end
+		if type(_G.syn) == "table" and type(_G.syn.request) == "function" then
+			return _G.syn.request
+		end
+		if type(_G.http) == "table" and type(_G.http.request) == "function" then
+			return _G.http.request
+		end
+		if type(_G.fluxus) == "table" and type(_G.fluxus.request) == "function" then
+			return _G.fluxus.request
+		end
+	end
+	return nil
+end
+
+local function performRawHttp(reqParams)
+	local extReq = getUniversalHttpFn()
+	if extReq then
+		local okExt, resExt = pcall(function()
+			return extReq(reqParams)
+		end)
+		if okExt and type(resExt) == "table" then
+			local status = tonumber(resExt.StatusCode) or 200
+			return {
+				Success = (status >= 200 and status < 300),
+				StatusCode = status,
+				Body = resExt.Body or ""
+			}
+		end
+	end
+
+	local okSvc, resSvc = pcall(function()
+		local reqFn = HttpService["RequestAsync"]
+		if type(reqFn) == "function" then
+			return reqFn(HttpService, reqParams)
+		end
+		return nil
+	end)
+	if okSvc and type(resSvc) == "table" then
+		return resSvc
+	end
+	return nil
+end
+
 local function clearAiChat()
 	for _, child in ipairs(ui.aiChatScroll:GetChildren()) do
 		if child:IsA("Frame") then
@@ -1788,22 +1841,16 @@ local function queryAiAssistant(promptText)
 			}
 		}
 
-		local okReq, res = pcall(function()
-			local reqFn = HttpService["RequestAsync"]
-			if type(reqFn) ~= "function" then
-				return nil
-			end
-			return reqFn(HttpService, {
-				Url = AI_ENDPOINT,
-				Method = "POST",
-				Headers = {
-					["Content-Type"] = "application/json"
-				},
-				Body = HttpService:JSONEncode(payload)
-			})
-		end)
+		local res = performRawHttp({
+			Url = AI_ENDPOINT,
+			Method = "POST",
+			Headers = {
+				["Content-Type"] = "application/json"
+			},
+			Body = HttpService:JSONEncode(payload)
+		})
 
-		if okReq and type(res) == "table" and res.Success and type(res.Body) == "string" then
+		if type(res) == "table" and res.Success and type(res.Body) == "string" then
 			local okJson, decoded = pcall(function()
 				return HttpService:JSONDecode(res.Body)
 			end)
@@ -2634,7 +2681,6 @@ ui.diagReportBtn.MouseButton1Click:Connect(function()
 	selectTab("ai")
 end)
 
-local lookupBusy = false
 local searchGeneration = 0
 
 local function fetchPlayerAvatar(userId)
@@ -2648,20 +2694,14 @@ local function fetchPlayerAvatar(userId)
 end
 
 local function httpGetJson(urlStr)
-	local okReq, res = pcall(function()
-		local reqFn = HttpService["RequestAsync"]
-		if type(reqFn) == "function" then
-			return reqFn(HttpService, {
-				Url = urlStr,
-				Method = "GET",
-				Headers = {
-					["Accept"] = "application/json"
-				}
-			})
-		end
-		return nil
-	end)
-	if okReq and type(res) == "table" and res.Success and type(res.Body) == "string" then
+	local res = performRawHttp({
+		Url = urlStr,
+		Method = "GET",
+		Headers = {
+			["Accept"] = "application/json"
+		}
+	})
+	if type(res) == "table" and res.Success and type(res.Body) == "string" then
 		local okDec, data = pcall(function()
 			return HttpService:JSONDecode(res.Body)
 		end)
@@ -2673,22 +2713,16 @@ local function httpGetJson(urlStr)
 end
 
 local function httpPostJson(urlStr, bodyTable)
-	local okReq, res = pcall(function()
-		local reqFn = HttpService["RequestAsync"]
-		if type(reqFn) == "function" then
-			return reqFn(HttpService, {
-				Url = urlStr,
-				Method = "POST",
-				Headers = {
-					["Content-Type"] = "application/json",
-					["Accept"] = "application/json"
-				},
-				Body = HttpService:JSONEncode(bodyTable)
-			})
-		end
-		return nil
-	end)
-	if okReq and type(res) == "table" and res.Success and type(res.Body) == "string" then
+	local res = performRawHttp({
+		Url = urlStr,
+		Method = "POST",
+		Headers = {
+			["Content-Type"] = "application/json",
+			["Accept"] = "application/json"
+		},
+		Body = HttpService:JSONEncode(bodyTable)
+	})
+	if type(res) == "table" and res.Success and type(res.Body) == "string" then
 		local okDec, data = pcall(function()
 			return HttpService:JSONDecode(res.Body)
 		end)
@@ -2700,11 +2734,27 @@ local function httpPostJson(urlStr, bodyTable)
 end
 
 local function locatePlayerServerInstance(targetUserId)
-	local okNative, _, _, placeId, jobId = pcall(function()
+	local okNative, _, _, nativePlaceId, nativeJobId = pcall(function()
 		return TeleportService:GetPlayerPlaceInstanceAsync(targetUserId)
 	end)
-	if okNative and type(jobId) == "string" and jobId ~= "" then
-		return placeId or game.PlaceId, jobId
+	if okNative and type(nativeJobId) == "string" and nativeJobId ~= "" then
+		local resolvedPlace = (type(nativePlaceId) == "number" and nativePlaceId > 0) and nativePlaceId or game.PlaceId
+		return resolvedPlace, nativeJobId
+	end
+
+	local presenceResp = httpPostJson("https://presence.roblox.com/v1/presence/users", {
+		userIds = { targetUserId }
+	})
+	local detectedPlaceId = game.PlaceId
+	if presenceResp and type(presenceResp.userPresences) == "table" and presenceResp.userPresences[1] then
+		local pr = presenceResp.userPresences[1]
+		local pId = tonumber(pr.placeId) or tonumber(pr.rootPlaceId)
+		if pId and pId > 0 then
+			detectedPlaceId = pId
+		end
+		if type(pr.gameId) == "string" and pr.gameId ~= "" then
+			return detectedPlaceId, pr.gameId
+		end
 	end
 
 	local thumbResp = httpGetJson("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=" .. tostring(targetUserId) .. "&size=150x150&format=Png&isCircular=false")
@@ -2714,8 +2764,8 @@ local function locatePlayerServerInstance(targetUserId)
 	end
 
 	local cursor = nil
-	for _ = 1, 6 do
-		local url = "https://games.roblox.com/v1/games/" .. tostring(game.PlaceId) .. "/servers/Public?sortOrder=Asc&limit=100"
+	for _ = 1, 8 do
+		local url = "https://games.roblox.com/v1/games/" .. tostring(detectedPlaceId) .. "/servers/Public?sortOrder=Asc&limit=100"
 		if cursor and cursor ~= "" then
 			url = url .. "&cursor=" .. HttpService:UrlEncode(cursor)
 		end
@@ -2753,7 +2803,7 @@ local function locatePlayerServerInstance(targetUserId)
 					if type(item) == "table" and item.imageUrl == targetImageUrl and type(item.requestId) == "string" then
 						local matchedJobId = tokenToServerId[item.requestId]
 						if matchedJobId then
-							return game.PlaceId, matchedJobId
+							return detectedPlaceId, matchedJobId
 						end
 					end
 				end
@@ -2766,11 +2816,19 @@ local function locatePlayerServerInstance(targetUserId)
 		end
 	end
 
-	return game.PlaceId, nil
+	return detectedPlaceId, nil
+end
+
+local function normalizeSearchQuery(rawQuery)
+	local s = string.gsub(rawQuery or "", "^%s*(.-)%s*$", "%1")
+	if string.sub(s, 1, 1) == "@" then
+		s = string.sub(s, 2)
+	end
+	return s
 end
 
 local function resolveTargetPlayer(rawQuery)
-	local cleaned = string.gsub(rawQuery or "", "^%s*(.-)%s*$", "%1")
+	local cleaned = normalizeSearchQuery(rawQuery)
 	if cleaned == "" then
 		return nil
 	end
@@ -2796,6 +2854,11 @@ local function resolveTargetPlayer(rawQuery)
 		end)
 		if okName and type(fetchedName) == "string" and fetchedName ~= "" then
 			resolvedName = fetchedName
+		else
+			local userApi = httpGetJson("https://users.roblox.com/v1/users/" .. tostring(numericId))
+			if userApi and type(userApi.name) == "string" then
+				resolvedName = userApi.name
+			end
 		end
 		if resolvedName then
 			return {
@@ -2826,6 +2889,21 @@ local function resolveTargetPlayer(rawQuery)
 		}
 	end
 
+	local usersSearch = httpPostJson("https://users.roblox.com/v1/usernames/users", {
+		usernames = { cleaned },
+		excludeBannedUsers = false
+	})
+	if usersSearch and type(usersSearch.data) == "table" and usersSearch.data[1] and tonumber(usersSearch.data[1].id) then
+		local apiRow = usersSearch.data[1]
+		return {
+			userId = tonumber(apiRow.id),
+			username = tostring(apiRow.name or cleaned),
+			displayName = tostring(apiRow.displayName or apiRow.name or cleaned),
+			inCurrentServer = false,
+			livePlayer = nil
+		}
+	end
+
 	return nil
 end
 
@@ -2836,7 +2914,7 @@ local function hidePlayerResultCard()
 end
 
 local function searchAndShowPlayer(rawQuery)
-	local trimmed = string.gsub(rawQuery or "", "^%s*(.-)%s*$", "%1")
+	local trimmed = normalizeSearchQuery(rawQuery)
 	if trimmed == "" then
 		hidePlayerResultCard()
 		return
@@ -2844,7 +2922,6 @@ local function searchAndShowPlayer(rawQuery)
 
 	searchGeneration += 1
 	local currentGen = searchGeneration
-	lookupBusy = true
 	ui.statusLabel.Text = tr("playerSearching")
 
 	task.spawn(function()
@@ -2852,7 +2929,6 @@ local function searchAndShowPlayer(rawQuery)
 		if currentGen ~= searchGeneration then
 			return
 		end
-		lookupBusy = false
 
 		if not info then
 			hidePlayerResultCard()
@@ -2874,7 +2950,7 @@ local function searchAndShowPlayer(rawQuery)
 			ui.playerJoinBtn.Text = tr("playerGoBtn")
 			ui.playerJoinBtn.BackgroundColor3 = Color3.fromRGB(56, 108, 228)
 		else
-			ui.playerServerStatusLbl.Text = tr("playerOtherServer")
+			ui.playerServerStatusLbl.Text = tr("playerReadyToJoin")
 			ui.playerServerStatusLbl.TextColor3 = Color3.fromRGB(228, 192, 114)
 			ui.playerJoinBtn.Text = tr("playerJoinBtn")
 			ui.playerJoinBtn.BackgroundColor3 = Color3.fromRGB(45, 145, 95)
@@ -2883,12 +2959,33 @@ local function searchAndShowPlayer(rawQuery)
 		ui.playerResultCard.Visible = true
 		syncSaversLayoutPositions()
 		ui.statusLabel.Text = string.format(tr("playerInfoFormat"), info.displayName, info.username, info.userId)
+
+		if not info.inCurrentServer then
+			local placeIdFound, jobIdFound = locatePlayerServerInstance(info.userId)
+			if currentGen ~= searchGeneration or not foundTargetData or foundTargetData.userId ~= info.userId then
+				return
+			end
+			foundTargetData.detectedPlaceId = placeIdFound
+			foundTargetData.detectedJobId = jobIdFound
+			if jobIdFound and jobIdFound ~= "" then
+				ui.playerServerStatusLbl.Text = tr("playerOtherServer")
+				ui.playerServerStatusLbl.TextColor3 = Color3.fromRGB(115, 232, 168)
+			end
+		end
 	end)
 end
 
 local function joinFoundPlayerServer()
 	if not foundTargetData then
 		return
+	end
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr.UserId == foundTargetData.userId then
+			foundTargetData.inCurrentServer = true
+			foundTargetData.livePlayer = plr
+			break
+		end
 	end
 
 	if foundTargetData.inCurrentServer and foundTargetData.livePlayer then
@@ -2905,36 +3002,46 @@ local function joinFoundPlayerServer()
 	ui.statusLabel.Text = string.format(tr("playerScanningServers"), targetInfo.username)
 
 	task.spawn(function()
-		local targetPlaceId, foundJobId = locatePlayerServerInstance(targetInfo.userId)
+		local targetPlaceId = targetInfo.detectedPlaceId
+		local foundJobId = targetInfo.detectedJobId
+
+		if not foundJobId or foundJobId == "" then
+			targetPlaceId, foundJobId = locatePlayerServerInstance(targetInfo.userId)
+		end
+
+		local finalPlaceId = (type(targetPlaceId) == "number" and targetPlaceId > 0) and targetPlaceId or game.PlaceId
+
 		if foundJobId and foundJobId ~= "" then
 			ui.statusLabel.Text = tr("playerServerFound")
-			local okInst = pcall(function()
-				TeleportService:TeleportToPlaceInstance(targetPlaceId or game.PlaceId, foundJobId, player)
+			local okInst, errInst = pcall(function()
+				TeleportService:TeleportToPlaceInstance(finalPlaceId, foundJobId, player)
 			end)
 			if okInst then
 				return
 			end
+			ui.statusLabel.Text = tostring(errInst)
 		end
 
-		ui.statusLabel.Text = string.format(tr("joiningPlayerServer"), targetInfo.username)
-		local options = Instance.new("TeleportOptions")
-		options:SetTeleportData({
-			EggStealCheatState = payload,
-			TargetUserId = targetInfo.userId,
-			TargetUsername = targetInfo.username
-		})
-
-		local ok = pcall(function()
-			TeleportService:TeleportAsync(targetPlaceId or game.PlaceId, { player }, options)
-		end)
-		if not ok then
-			local okFallback, errFallback = pcall(function()
-				TeleportService:Teleport(targetPlaceId or game.PlaceId, player)
+		if finalPlaceId ~= game.PlaceId then
+			ui.statusLabel.Text = string.format(tr("joiningPlayerServer"), targetInfo.username)
+			local options = Instance.new("TeleportOptions")
+			options:SetTeleportData({
+				EggStealCheatState = payload,
+				TargetUserId = targetInfo.userId,
+				TargetUsername = targetInfo.username
+			})
+			local okOtherPlace = pcall(function()
+				TeleportService:TeleportAsync(finalPlaceId, { player }, options)
 			end)
-			if not okFallback then
-				ui.statusLabel.Text = tostring(errFallback)
+			if not okOtherPlace then
+				pcall(function()
+					TeleportService:Teleport(finalPlaceId, player)
+				end)
 			end
+			return
 		end
+
+		ui.statusLabel.Text = tr("playerPrivateOrOffline")
 	end)
 end
 
@@ -2954,7 +3061,7 @@ local typingDebounceId = 0
 ui.playerLookupBox:GetPropertyChangedSignal("Text"):Connect(function()
 	typingDebounceId += 1
 	local myId = typingDebounceId
-	local val = string.gsub(ui.playerLookupBox.Text or "", "^%s*(.-)%s*$", "%1")
+	local val = normalizeSearchQuery(ui.playerLookupBox.Text)
 	if val == "" then
 		hidePlayerResultCard()
 		return
